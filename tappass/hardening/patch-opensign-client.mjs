@@ -67,16 +67,27 @@ const PATCHES = [
   { id: 'pdf-worker-local', all: true, why: 'PDF engine worker from this site, not unpkg.com', findRe: /`\/\/unpkg\.com\/pdfjs-dist@\$\{[A-Za-z_$]+\}\/legacy\/build\/pdf\.worker\.min\.mjs`/g, find: null, replace: '`/vendor/pdf.worker.min.mjs`' },
   { id: 'lottie-wasm-local', all: true, why: 'animation player from this site, not jsdelivr or unpkg', findRe: /`https:\/\/(?:cdn\.jsdelivr\.net\/npm|unpkg\.com)\/@lottiefiles\/dotlottie-web@[0-9.]+\/dist\/dotlottie-player\.wasm`/g, find: null, replace: '`/vendor/dotlottie-player.wasm`' },
   { id: 'bootstrap-css-local', why: 'bootstrap stylesheet from this site, not jsdelivr', find: 'href="https://cdn.jsdelivr.net/npm/bootstrap@4.0.0/dist/css/bootstrap.min.css"', replace: 'href="/brand/vendor/bootstrap-4.0.0.min.css"', count: 1 },
-  // AGPL-3.0 section 13: every user of the service, signers included, gets a link to the source of the
-  // version that runs. Small and quiet, bottom left: above the staff sidebar (z 500), under dialogs (z 999). brand/tappass-source.js sets the text
-  // in the app language (Broncode, Code source, Source code). The style hides OpenSign's own social links in
-  // the staff sidebar footer (OpenSign Labs' GitHub, LinkedIn, X, Discord): their icon font is not loaded, so
-  // they showed as raw text. It is here, not in brand/tappass-app.css, because browsers keep that file cached.
+  // Added at the end of the page body, after the app root:
+  // 1. Icons: the built app uses Font Awesome classes (mostly the Pro style fa-light) but loads no icon font,
+  //    so icons were blank. brand/vendor/fontawesome-tappass.css explains how the free font stands in.
+  // 2. AGPL-3.0 section 13: every user of the service, signers included, gets a link to the source of the
+  //    version that runs. Small and quiet, bottom left: above the staff sidebar (z 500), under dialogs (z 999).
+  //    brand/tappass-source.js sets the text in the app language (Broncode, Code source, Source code).
+  // 3. The style hides OpenSign's own social links in the staff sidebar footer (OpenSign Labs' GitHub,
+  //    LinkedIn, X, Discord): not ours. It is here, not in brand/tappass-app.css, because browsers keep that
+  //    file cached; the ?v= on the links below does the same job for those files.
+  // The find includes the </body> line, which the replacement moves down: so the find is not in the
+  // replacement, and a restart sees the patch as already applied.
   {
-    id: 'source-code-link',
-    why: 'link to the source code (AGPL) on every page',
-    find: '<div id="root" style="touch-action: pan-x pan-y"></div>',
-    replace: '<div id="root" style="touch-action: pan-x pan-y"></div>\n    <a id="tp-source" href="https://github.com/tappass/tappass-opensign" target="_blank" rel="noopener" style="position:fixed;left:8px;bottom:4px;z-index:600;font-size:11px;line-height:1.4;color:#8a8f98;text-decoration:none">Source code</a>\n    <style>aside.os-sidebar > footer{display:none!important}#tp-source:hover,#tp-source:focus-visible{text-decoration:underline}</style>\n    <script src="/brand/tappass-source.js"></script>',
+    id: 'body-additions',
+    why: 'icon font from this site, link to the source code (AGPL) on every page',
+    find: '<div id="root" style="touch-action: pan-x pan-y"></div>\n  </body>',
+    replace: '<div id="root" style="touch-action: pan-x pan-y"></div>\n'
+      + '    <link rel="stylesheet" href="/brand/vendor/fontawesome-free-6.7.2/css/all.min.css">\n'
+      + '    <link rel="stylesheet" href="/brand/vendor/fontawesome-tappass.css?v=1">\n'
+      + '    <a id="tp-source" href="https://github.com/tappass/tappass-opensign" target="_blank" rel="noopener" style="position:fixed;left:8px;bottom:4px;z-index:600;font-size:11px;line-height:1.4;color:#8a8f98;text-decoration:none">Source code</a>\n'
+      + '    <style>aside.os-sidebar > footer{display:none!important}#tp-source:hover,#tp-source:focus-visible{text-decoration:underline}</style>\n'
+      + '    <script src="/brand/tappass-source.js?v=1"></script>\n  </body>',
     count: 1,
   },
 ];

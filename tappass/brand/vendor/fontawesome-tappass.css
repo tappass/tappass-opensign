@@ -1,0 +1,28 @@
+/* Icons for the OpenSign web app with Font Awesome Free 6.7.2 (fontawesome-free-6.7.2/, from the npm
+   package @fortawesome/fontawesome-free; icons CC BY 4.0, fonts OFL 1.1, code MIT: see its LICENSE.txt).
+
+   The app writes most icons in the Pro style "fa-light" (and some "fa-thin"). OpenSign's own hosted service
+   loads them with its Pro licence; the self-hosted build loads no icon font at all, so the icons were blank.
+   We have no Pro licence: these rules draw the Pro styles with the free solid font. 119 of the 125 icons the
+   app uses (v3.3.1) are in the free set; the 6 Pro-only ones get the closest free icon below. */
+
+.fa-light, .fa-thin {
+  -moz-osx-font-smoothing: grayscale;
+  -webkit-font-smoothing: antialiased;
+  display: var(--fa-display, inline-block);
+  font-style: normal;
+  font-variant: normal;
+  line-height: 1;
+  text-rendering: auto;
+  font-family: "Font Awesome 6 Free";
+  font-weight: 900;
+}
+.fa-light::before, .fa-thin::before { content: var(--fa); }
+
+/* Pro-only icons: closest free icon */
+.fa-arrow-turn-left { --fa: "\f0e2"; }     /* undo in the field editor: arrow-rotate-left */
+.fa-arrow-turn-right { --fa: "\f01e"; }    /* redo: arrow-rotate-right */
+.fa-lock-keyhole { --fa: "\f023"; }        /* profile: lock */
+.fa-message-sms { --fa: "\f7cd"; }         /* signer code by SMS button: comment-sms */
+.fa-shield-check { --fa: "\f3ed"; }        /* profile security on: shield-halved */
+.fa-shield-exclamation { --fa: "\f071"; }  /* profile security off: triangle-exclamation */

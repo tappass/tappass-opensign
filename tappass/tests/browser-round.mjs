@@ -126,6 +126,15 @@ try {
   const srcOk = (s) => s?.text === "Broncode" && s.href === "https://github.com/tappass/tappass-opensign" && s.onTop;
   const src1 = await sourceLink();
   check("signer page links to the source code, in Dutch, not covered", srcOk(src1), JSON.stringify(src1));
+  // icons: the app's Font Awesome classes draw with the free font served from this site (none blank)
+  const icons = () => page.evaluate(async () => {
+    await document.fonts.ready;
+    const all = [...document.querySelectorAll('i[class*="fa-"]')];
+    const blank = all.filter((i) => { const c = getComputedStyle(i, "::before").content; return !c || c === "none" || c === "normal" || c === '""'; });
+    return { count: all.length, blank: blank.map((i) => i.className), font: document.fonts.check('900 16px "Font Awesome 6 Free"') };
+  });
+  const ic1 = await icons();
+  check("signer page icons draw (icon font loaded, none blank)", ic1.font && ic1.blank.length === 0, JSON.stringify(ic1));
 
   // 4. the code
   await page.getByRole("button", { name: /Verificatiecode aanvragen/ }).click();
@@ -145,6 +154,8 @@ try {
   check("signing page shows no OpenSign name", !/opensign/i.test(await page.locator("body").innerText()));
   const src2 = await sourceLink();
   check("signing page links to the source code, not covered", srcOk(src2), JSON.stringify(src2));
+  const ic2 = await icons();
+  check("signing page icons draw", ic2.font && ic2.count > 0 && ic2.blank.length === 0, JSON.stringify(ic2));
   if (SHOTS) { // the same page on a phone, for the screenshots only
     await page.setViewportSize({ width: 390, height: 844 }); await sleep(1200); await snap(page, "signing-page-phone");
     await page.setViewportSize({ width: 1280, height: 900 }); await sleep(1200);

@@ -13,7 +13,7 @@ if an upstream change breaks one. Check them against the new code, then run the 
 | Folder | What it does | Runs in |
 |---|---|---|
 | `hardening/` | Server patches (`patch-opensign.mjs`): master key only from inside, 6-digit signer codes that work once and expire after 15 minutes, and more. Web app patches (`patch-opensign-client.mjs`). Mails in TapPass style, in Dutch, French and English (`mail-skin.mjs`). Class permissions (`apply-permissions.mjs`). Dutch app texts (`locales/nl`). | the OpenSign server and web app containers |
-| `brand/` | TapPass look of the web app: theme, logos, Geist font (OFL), CSS | served by Caddy at `/brand/` |
+| `brand/` | TapPass look of the web app: theme, logos, Geist font (OFL), CSS. The icon font: Font Awesome Free 6.7.2 in `vendor/` (the OpenSign build loads none; `vendor/fontawesome-tappass.css` says how it stands in for the Pro icons). The "Source code" link script. | served by Caddy at `/brand/` |
 | `sso-bridge/` | Sign in with Google (through Cloudflare Access) into OpenSign. Gives sessions to the remote MCP over an internal network. | its own container |
 | `api-guard/` | Allows only the API calls the app and signers need. Blocks the rest. | its own container |
 | `mcp/` | MCP server for Claude: read documents, see who still has to sign, make drafts with the signature fields placed. It cannot send, sign or delete. See `mcp/README.md`. | local (stdio) and remote (`/mcp`, OAuth) |
@@ -42,4 +42,4 @@ The end-to-end rounds send no real mail. They use signers at `example.invalid` a
 
 OpenSign is licensed under the GNU Affero General Public License v3 (see `LICENSE`). The files in this folder are
 TapPass's changes to it and are licensed in the same way. The TapPass name and logos in `brand/` are TapPass
-trademarks. The AGPL does not grant rights to them.
+trademarks. The AGPL does not grant rights to them. Font Awesome Free in `brand/vendor/` has its own licenses (icons CC BY 4.0, fonts OFL 1.1, code MIT; see its `LICENSE.txt`).
