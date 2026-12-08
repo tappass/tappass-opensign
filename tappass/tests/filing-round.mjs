@@ -10,7 +10,7 @@
 import { execFileSync } from "node:child_process";
 import crypto from "node:crypto";
 import fs from "node:fs";
-import { gogEnv } from "../filing/file-signed.mjs";
+import { gogEnv, hasCertificatePages } from "../filing/file-signed.mjs";
 import os from "node:os";
 import path from "node:path";
 
@@ -28,6 +28,10 @@ const children = (id) => gog("drive", "search", `'${id}' in parents and trashed 
 
 const docId = process.argv[2] || mongo(`db.contracts_Document.find({IsCompleted:true,CertificateUrl:{$exists:true}}).sort({_updated_at:-1}).limit(1).toArray()[0]._id`);
 const doc = JSON.parse(mongo(`JSON.stringify(db.contracts_Document.findOne({_id:${JSON.stringify(docId)}},{Name:1,SignedUrl:1,CertificateUrl:1}))`));
+const serverFile = (url) => execFileSync("docker", ["exec", "OpenSignServer-container", "cat", `/usr/src/app/files/files/${new URL(url).pathname.split("/").pop()}`], { maxBuffer: 64 << 20 });
+// since the one-PDF patch the signed PDF ends with the certificate and is filed alone; older documents get two files
+const onePdf = hasCertificatePages(execFileSync("pdftotext", ["-q", "-", "-"], { input: serverFile(doc.SignedUrl) }).toString());
+const expected = onePdf ? 1 : 2;
 const size = (url) => Number(execFileSync("docker", ["exec", "OpenSignServer-container", "stat", "-c", "%s", `/usr/src/app/files/files/${new URL(url).pathname.split("/").pop()}`]).toString().trim());
 const STATE = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "filing-round-")), "state.json");
 let root;
@@ -42,15 +46,16 @@ try {
   const files = sub[0] ? children(sub[0].id) : [];
   const signed = files.find((f) => / - signed \d{4}-\d{2}-\d{2}\.pdf$/.test(f.name));
   const cert = files.find((f) => / - certificate \d{4}-\d{2}-\d{2}\.pdf$/.test(f.name));
-  check("signed PDF and certificate are in it, named after the document", !!signed && !!cert && signed.name.startsWith(doc.Name.slice(0, 20)), files.map((f) => f.name).join(" | "));
+  check(onePdf ? "only the signed PDF (with its certificate pages) is in it, named after the document" : "signed PDF and certificate are in it, named after the document",
+    !!signed && (onePdf ? !cert && files.length === 1 : !!cert) && signed.name.startsWith(doc.Name.slice(0, 20)), files.map((f) => f.name).join(" | "));
   const meta = (id) => gog("drive", "get", id, "--fields", "size,mimeType").file;
   check("the signed PDF in Drive is the server's file, byte for byte in size", signed && Number(meta(signed.id).size) === size(doc.SignedUrl));
-  check("the certificate in Drive is the server's file, byte for byte in size", cert && Number(meta(cert.id).size) === size(doc.CertificateUrl));
+  if (!onePdf) check("the certificate in Drive is the server's file, byte for byte in size", cert && Number(meta(cert.id).size) === size(doc.CertificateUrl));
   run();
-  check("a second run adds nothing (state)", children(sub[0].id).length === 2);
+  check("a second run adds nothing (state)", children(sub[0].id).length === expected);
   fs.rmSync(STATE);
   const third = run();
-  check("without the state file it still adds no duplicates (names already there)", children(sub[0].id).length === 2 && /filed /.test(third));
+  check("without the state file it still adds no duplicates (names already there)", children(sub[0].id).length === expected && /filed /.test(third));
   const st = JSON.parse(fs.readFileSync(STATE, "utf8"));
   check("state file is private (600)", (fs.statSync(STATE).mode & 0o777) === 0o600 && !!st.filed[docId]);
 } catch (e) {

@@ -7,7 +7,8 @@
     var a = document.getElementById('tp-source');
     if (!a) return;
     var lng = '';
-    try { lng = (localStorage.getItem('i18nextLng') || navigator.language || 'en').slice(0, 2).toLowerCase(); } catch (e) { lng = 'en'; }
+    // the same order as the app: ?lng= of a signing link, then the stored choice, then the browser
+    try { lng = (new URLSearchParams(location.search).get('lng') || localStorage.getItem('i18nextLng') || navigator.language || 'en').slice(0, 2).toLowerCase(); } catch (e) { lng = 'en'; }
     var t = TEXT[lng] || TEXT.en;
     if (a.textContent !== t) a.textContent = t;
   }

@@ -87,7 +87,7 @@ const PATCHES = [
       + '    <link rel="stylesheet" href="/brand/vendor/fontawesome-tappass.css?v=1">\n'
       + '    <a id="tp-source" href="https://github.com/tappass/tappass-opensign" target="_blank" rel="noopener" style="position:fixed;left:8px;bottom:4px;z-index:600;font-size:11px;line-height:1.4;color:#8a8f98;text-decoration:none">Source code</a>\n'
       + '    <style>aside.os-sidebar > footer{display:none!important}#tp-source:hover,#tp-source:focus-visible{text-decoration:underline}</style>\n'
-      + '    <script src="/brand/tappass-source.js?v=1"></script>\n  </body>',
+      + '    <script src="/brand/tappass-source.js?v=2"></script>\n  </body>',
     count: 1,
   },
 ];

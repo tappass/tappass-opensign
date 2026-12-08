@@ -203,6 +203,24 @@ try {
   const dlBytes = dl ? Buffer.from(await dl.arrayBuffer()) : Buffer.alloc(0);
   check("owner can download the signed PDF (getsignedurl with the app's double slash)",
     gsu.status === 200 && dl?.status === 200 && dlBytes.toString("latin1", 0, 5) === "%PDF-", `getsignedurl ${gsu.status}, file ${dl?.status}, ${dlBytes.length} bytes`);
+  // one PDF (hardening patch one-pdf-with-certificate): the 1-page test document is followed by the completion
+  // certificate, all under one digital signature; the separate certificate prints the sha256 of exactly this PDF
+  if (dlBytes.length) {
+    const one = path.join(OUT, "one.pdf");
+    fs.writeFileSync(one, dlBytes);
+    const pages = Number((execFileSync("pdfinfo", [one]).toString().match(/^Pages:\s+(\d+)/m) || [])[1] || 0);
+    const page1 = execFileSync("pdftotext", ["-f", "1", "-l", "1", one, "-"]).toString();
+    const rest = pages > 1 ? execFileSync("pdftotext", ["-f", "2", one, "-"]).toString() : "";
+    const sigs = (dlBytes.toString("latin1").match(/\/adbe\.pkcs7\.detached/g) || []).length;
+    check("signed PDF ends with the completion certificate, under one digital signature",
+      pages >= 2 && !/Certificate of Completion/.test(page1) && /Certificate of Completion/.test(rest) && rest.includes(SIGNER.name) && sigs === 1,
+      `${pages} pages, ${sigs} signature(s)`);
+    const certName = fin.CertificateUrl ? new URL(fin.CertificateUrl).pathname.split("/").pop() : "";
+    const certTxt = /^[a-zA-Z0-9._-]+$/.test(certName)
+      ? execFileSync("pdftotext", ["-", "-"], { input: execFileSync("docker", ["exec", "OpenSignServer-container", "cat", `/usr/src/app/files/files/${certName}`], { maxBuffer: 64 << 20 }) }).toString() : "";
+    const sha = crypto.createHash("sha256").update(dlBytes).digest("hex");
+    check("the separate certificate prints the sha256 of that one PDF", certTxt.replace(/\s+/g, "").includes(sha), sha.slice(0, 16));
+  }
   for (const [which, u] of [["signed PDF", fin.SignedUrl], ["certificate", fin.CertificateUrl]]) {
     const name = u ? new URL(u).pathname.split("/").pop() : "";
     const bytes = name && /^[a-zA-Z0-9._-]+$/.test(name)
@@ -226,6 +244,13 @@ try {
       check("the signing date is filled in next to Datum", new RegExp(`Datum:\\s+_*\\s*${today.replace(/\//g, "\\/")}`).test(txt) || (txt.includes(today) && ink(dateBox.xPosition, dateBox.yPosition, dateBox.Width, dateBox.Height) > 20), today);
       if (SHOTS) fs.copyFileSync(path.join(OUT, "signed.pdf"), path.join(SHOTS, "signed.pdf"));
     }
+  }
+  // --filing: file this one-PDF document in a test folder in real Drive (tests/filing-round.mjs, trashed after)
+  if (process.argv.includes("--filing") && fin?.IsCompleted) {
+    let out = "";
+    try { out = execFileSync(process.execPath, [new URL("filing-round.mjs", import.meta.url).pathname, docId], { env: process.env, stdio: ["ignore", "pipe", "pipe"] }).toString(); }
+    catch (e) { out = (e.stdout?.toString() || "") + (e.stderr?.toString() || e.message); }
+    check("Drive filing files the one PDF alone", /only the signed PDF/.test(out) && /\n(\d+)\/\1 passed/.test(out), out.trim().split("\n").filter((l) => /FAIL|passed|only the signed/.test(l)).join(" | "));
   }
   check("no request left the local site", offsite.size === 0, [...offsite].join(", "));
   check("no page errors", errors.length === 0, errors.slice(0, 2).join(" | "));

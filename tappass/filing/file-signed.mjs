@@ -1,7 +1,7 @@
 // TapPass Sign: file completed documents in Google Drive.
 //
 // Every 10 minutes (systemd user timer opensign-filing.timer) this looks for documents that were completed and
-// are not filed yet, and puts the signed PDF and the completion certificate in
+// are not filed yet, and puts the signed PDF (with the completion certificate as its last pages) in
 //   Legal and Compliance / Contracting / Contracts / <counterparty>/
 // The counterparty is the first signer outside TapPass: their company in the contact book, else the name of their
 // email domain matched to an existing folder (acme.be -> "Acme"), else a new folder with that name; people on a
@@ -66,6 +66,12 @@ export function counterpartyFolder(signers, folders, cfg) {
 function pick(name, folders, reason) {
   const hit = folders.find((f) => norm(f.name) === norm(name));
   return hit ? { name: hit.name, existingId: hit.id, reason } : { name, existingId: null, reason: `${reason} (new folder)` };
+}
+
+// Since 8 December 2026 the signed PDF ends with the completion certificate (hardening patch
+// one-pdf-with-certificate): then only that one PDF is filed. Older documents get the separate certificate too.
+export function hasCertificatePages(text) {
+  return /Certificate of Completion/.test(text) && /Document Id\s*:/.test(text) && /Completed on\s*:/.test(text);
 }
 
 export function fileNames(docName, completedOn) {
@@ -148,10 +154,13 @@ function main() {
       const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "tappass-filing-"));
       const uploaded = [];
       try {
-        for (const [kind, url] of [["signed", d.signed], ["certificate", d.cert]]) {
+        const signedFile = path.join(tmp, "signed.pdf");
+        fs.writeFileSync(signedFile, serverFile(d.signed), { mode: 0o600 });
+        const oneFile = hasCertificatePages(execFileSync("pdftotext", ["-q", signedFile, "-"], { maxBuffer: 64 << 20 }).toString());
+        for (const [kind, url] of oneFile ? [["signed", d.signed]] : [["signed", d.signed], ["certificate", d.cert]]) {
           if (present.has(names[kind])) { uploaded.push({ kind, name: names[kind], note: "already there" }); continue; }
           const f = path.join(tmp, `${kind}.pdf`);
-          fs.writeFileSync(f, serverFile(url), { mode: 0o600 });
+          if (kind !== "signed") fs.writeFileSync(f, serverFile(url), { mode: 0o600 });
           const up = gog("drive", "upload", f, "--parent", folderId, "--name", names[kind], "--mime-type", "application/pdf");
           uploaded.push({ kind, name: names[kind], id: (up.file || up).id });
         }

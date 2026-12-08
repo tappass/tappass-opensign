@@ -9,7 +9,7 @@
 //   request    signing request (any mail with a /login/<id> signing link)
 //   code       emailed 6-digit code (signer login, contact book, account deletion)
 //   signed     one signer signed (to the sender)
-//   completed  everyone signed (to all, with the signed PDF and certificate attached)
+//   completed  everyone signed (to all, with the signed PDF attached; its last pages are the certificate)
 //   declined   a signer declined (to the sender)
 //   other      anything else: the TapPass frame around the original text, OpenSign names removed
 //
@@ -195,11 +195,11 @@ const T = {
       reason: 'You get this email because someone asked for a TapPass Sign code for this address.',
     },
     completed: {
-      subject: (d) => `Everyone signed "${d}"`, pre: 'The signed PDF and the completion certificate are attached.',
+      subject: (d) => `Everyone signed "${d}"`, pre: 'The signed PDF is attached, with the completion certificate as its last pages.',
       eyebrow: 'Completed', h1: ['Everyone has signed.', 'Your copy is attached.'],
-      lead: 'All signers have signed. The signed PDF and its completion certificate are attached to this email.',
+      lead: 'All signers have signed. The signed PDF is attached to this email. Its last pages are the completion certificate.',
       chip: 'Completed', on: (x) => `Completed on ${x}`, files: (x) => `Attached: ${x}`,
-      after: 'The PDF carries the digital signature of Cogniqor BV, so any later change to the file shows in your PDF reader. The certificate records who signed and when.',
+      after: 'The PDF carries the digital signature of Cogniqor BV, so any later change to the document or the certificate shows in your PDF reader. The certificate records who signed and when.',
       reason: 'You get this email because you took part in signing this document with TapPass Sign.',
     },
     signed: {
@@ -237,11 +237,11 @@ const T = {
       reason: 'U ontvangt deze e-mail omdat iemand een TapPass Sign-code vroeg voor dit adres.',
     },
     completed: {
-      subject: (d) => `Iedereen heeft "${d}" ondertekend`, pre: 'De ondertekende pdf en het voltooiingscertificaat zitten in bijlage.',
+      subject: (d) => `Iedereen heeft "${d}" ondertekend`, pre: 'De ondertekende pdf zit in bijlage, met het voltooiingscertificaat als laatste pagina\'s.',
       eyebrow: 'Voltooid', h1: ['Iedereen heeft ondertekend.', 'Uw exemplaar zit in bijlage.'],
-      lead: 'Alle ondertekenaars hebben ondertekend. De ondertekende pdf en het voltooiingscertificaat zitten in bijlage bij deze e-mail.',
+      lead: 'Alle ondertekenaars hebben ondertekend. De ondertekende pdf zit in bijlage bij deze e-mail. De laatste pagina\'s zijn het voltooiingscertificaat.',
       chip: 'Voltooid', on: (x) => `Voltooid op ${x}`, files: (x) => `Bijlagen: ${x}`,
-      after: 'De pdf draagt de digitale handtekening van Cogniqor BV. Elke latere wijziging aan het bestand is dus zichtbaar in uw pdf-lezer. Het certificaat legt vast wie wanneer ondertekende.',
+      after: 'De pdf draagt de digitale handtekening van Cogniqor BV. Elke latere wijziging aan het document of het certificaat is dus zichtbaar in uw pdf-lezer. Het certificaat legt vast wie wanneer ondertekende.',
       reason: 'U ontvangt deze e-mail omdat u meewerkte aan de ondertekening van dit document met TapPass Sign.',
     },
     signed: {
@@ -279,11 +279,11 @@ const T = {
       reason: "Vous recevez cet e-mail parce que quelqu'un a demandé un code TapPass Sign pour cette adresse.",
     },
     completed: {
-      subject: (d) => `Tout le monde a signé « ${d} »`, pre: 'Le PDF signé et le certificat de signature sont joints.',
+      subject: (d) => `Tout le monde a signé « ${d} »`, pre: 'Le PDF signé est joint ; ses dernières pages sont le certificat de signature.',
       eyebrow: 'Terminé', h1: ['Tout le monde a signé.', 'Votre exemplaire est joint.'],
-      lead: 'Tous les signataires ont signé. Le PDF signé et son certificat de signature sont joints à cet e-mail.',
+      lead: 'Tous les signataires ont signé. Le PDF signé est joint à cet e-mail. Ses dernières pages sont le certificat de signature.',
       chip: 'Terminé', on: (x) => `Terminé le ${x}`, files: (x) => `Pièces jointes : ${x}`,
-      after: 'Le PDF porte la signature numérique de Cogniqor BV : toute modification ultérieure du fichier apparaît dans votre lecteur PDF. Le certificat indique qui a signé et quand.',
+      after: 'Le PDF porte la signature numérique de Cogniqor BV : toute modification ultérieure du document ou du certificat apparaît dans votre lecteur PDF. Le certificat indique qui a signé et quand.',
       reason: 'Vous recevez cet e-mail parce que vous avez participé à la signature de ce document avec TapPass Sign.',
     },
     signed: {

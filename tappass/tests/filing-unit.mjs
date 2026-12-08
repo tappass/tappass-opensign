@@ -2,7 +2,7 @@
 //
 //   node tappass/tests/filing-unit.mjs
 
-import { counterpartyFolder, fileNames, isTestDocument } from "../filing/file-signed.mjs";
+import { counterpartyFolder, fileNames, hasCertificatePages, isTestDocument } from "../filing/file-signed.mjs";
 
 const results = [];
 const check = (name, ok, detail = "") => { results.push(ok); console.log(`${ok ? "PASS" : "FAIL"}  ${name}${detail ? "  — " + detail : ""}`); return ok; };
@@ -33,6 +33,10 @@ check("a real document is not a test document", !isTestDocument([sam, { email: "
 
 const n = fileNames('NDA: Acme / TapPass "v2"', "2026-12-08");
 check("file names: no characters Drive or Windows dislike, date at the end", n.signed === "NDA Acme TapPass v2 - signed 2026-12-08.pdf" && n.certificate === "NDA Acme TapPass v2 - certificate 2026-12-08.pdf", n.signed);
+
+check("one PDF: a signed PDF that ends with the certificate is recognised",
+  hasCertificatePages("Service agreement\f Certificate of Completion\n Summary\n Document Id : abc\n Completed on : 08/12/2026"));
+check("one PDF: an older signed PDF without the certificate is not", !hasCertificatePages("Service agreement\n Signed by Thomas Reed"));
 
 console.log(`\n${results.filter(Boolean).length}/${results.length} passed`);
 process.exitCode = results.every(Boolean) ? 0 : 1;
