@@ -98,6 +98,28 @@ const PATCHES = [
       `});`,
   },
   {
+    id: 'new-document-owner-acl',
+    // The app creates a document in a cloud function with the master key and no ACL. The afterSave
+    // only sets an ACL when the save has a user or the document has signers, so a new draft without
+    // signers had none. With OTP on for every document (above), getDocument then refuses the owner
+    // and the draft page shows "something went wrong".
+    why: 'a new document is readable and writable by its owner from the start (and by nobody else)',
+    file: 'cloud/parsefunction/createDocumentFromApp.js',
+    find: '    const docRes = await docCls.save(null, { useMasterKey: true });',
+    replace:
+      `    { ${MARK} const tpAcl = new Parse.ACL(); tpAcl.setReadAccess(request.user.id, true); tpAcl.setWriteAccess(request.user.id, true); docCls.setACL(tpAcl); }\n` +
+      `    const docRes = await docCls.save(null, { useMasterKey: true });`,
+  },
+  {
+    id: 'recreate-document-owner',
+    why: 'only the owner can re-create a document, and the copy is readable and writable by that owner from the start',
+    file: 'cloud/parsefunction/recreateDocument.js',
+    find: '    const createDocRes = await createDoc.save(null, { useMasterKey: true });',
+    replace:
+      `    { ${MARK} if (doc.get('CreatedBy')?.id !== request.user.id) throw new Parse.Error(Parse.Error.OBJECT_NOT_FOUND, 'Document not found'); const tpAcl = new Parse.ACL(); tpAcl.setReadAccess(request.user.id, true); tpAcl.setWriteAccess(request.user.id, true); createDoc.setACL(tpAcl); }\n` +
+      `    const createDocRes = await createDoc.save(null, { useMasterKey: true });`,
+  },
+  {
     id: 'mail-needs-login',
     // The web app sends its login in a 'sessionToken' header (not X-Parse-Session-Token), so Parse
     // leaves req.user empty: check that header against the live sessions as well.

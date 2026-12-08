@@ -123,6 +123,19 @@ for (const which of ["signed", "certificate"]) {
 }
 await mcp.close();
 
+// 6b. a new draft from the web app (createdocumentfromapp, no signers yet) is its owner's from the start,
+// so the draft page can open it (getDocument refuses a document with OTP on and no ACL)
+const ownerId = (await rest("GET", "/users/me", null, OWNER)).body.objectId;
+const app = await fn("createdocumentfromapp", { document: { Name: "SIGNER ROUND TEST app draft - delete me", URL: doc.URL, IsSendMail: false } }, OWNER);
+const appId = app.result?.objectId;
+const appAcl = appId ? JSON.parse(mongo(`JSON.stringify(db.contracts_Document.findOne({_id:${JSON.stringify(appId)}},{_acl:1})?._acl||null)`)) : null;
+check("a new web-app draft without signers belongs to its owner only", !!appAcl && Object.keys(appAcl).join() === ownerId && appAcl[ownerId].r && appAcl[ownerId].w, JSON.stringify(appAcl && Object.keys(appAcl).length));
+const appGet = await fn("getDocument", { docId: appId }, OWNER);
+check("the owner can open the new draft", (appGet.result?.objectId || appGet.objectId) === appId, appGet.result?.error || appGet.error || "");
+check("nobody else can open the new draft", !(await fn("getDocument", { docId: appId }, tokA)).result?.objectId);
+const rec = await fn("recreatedoc", { docId }, tokA);
+check("a signer cannot re-create the owner's document", !rec.result?.objectId, rec.error);
+
 // 7. no mail may have been sent during the test
 const logs = execFileSync("docker", ["logs", "--since", since, "OpenSignServer-container"], { stdio: ["ignore", "pipe", "pipe"] });
 const mailLines = (logs.toString() + "").split("\n").filter((l) => /mail|smtp/i.test(l) && !/don't send mail/.test(l));
@@ -132,7 +145,7 @@ check("no mail was sent", mailLines.length === 0, mailLines.slice(0, 2).join(" |
 const files = [fin?.URL, fin?.SignedUrl, fin?.CertificateUrl].filter(Boolean).map((u) => new URL(u).pathname.split("/").pop());
 mongo(`const U=db.getCollection("_User"), S=db.getCollection("_Session");
 const ids=U.find({email:{$in:${JSON.stringify([A.email, B.email])}}}).toArray().map(u=>u._id);
-db.contracts_Document.deleteOne({_id:${JSON.stringify(docId)}});
+db.contracts_Document.deleteMany({_id:{$in:${JSON.stringify([docId, appId, rec.result?.objectId].filter(Boolean))}}});
 db.contracts_Contactbook.deleteMany({_id:{$in:${JSON.stringify([ca.objectId, cb.objectId])}}});
 S.deleteMany({_p_user:{$in:ids.map(i=>"_User$"+i)}}); U.deleteMany({_id:{$in:ids}});
 db.defaultdata_Otp.deleteMany({Email:/@example\\.invalid$/});
