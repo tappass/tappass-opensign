@@ -182,7 +182,13 @@ async function limited(fn, req, res) {
 // ---- server -------------------------------------------------------------------------------
 const server = http.createServer(async (req, res) => {
   try {
-    const path = new URL(req.url, "http://x").pathname;
+    // One slash between path parts. The web app builds some calls as baseUrl + "/functions/..." and its
+    // baseUrl ends in "/" (".../api/app//functions/getsignedurl", the download of a completed document).
+    // Caddy merges the slashes when it matches the route; the checks below and the forwarded request must
+    // see the same path, so merge them here too, before any check.
+    const raw = new URL(req.url, "http://x");
+    const path = raw.pathname.replace(/\/{2,}/g, "/");
+    if (path !== raw.pathname) req.url = path + raw.search;
     if (path === "/healthz") { res.writeHead(200); return res.end("ok"); }
     // The Parse SDK sends user queries as POST /classes/_User with {"_method":"GET"}. Without
     // _method the same request creates a user (sign-up): allow queries, refuse creation.

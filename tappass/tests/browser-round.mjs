@@ -195,6 +195,14 @@ try {
   let fin;
   for (let i = 0; i < 30; i++) { fin = (await rest("GET", `/classes/contracts_Document/${docId}`, null, OWNER)).body; if (fin.CertificateUrl) break; await sleep(1000); }
   check("document is completed", fin.IsCompleted === true);
+  // the owner downloads it as the web app does, through Caddy and the API guard (LOCAL, not API): baseUrl ends
+  // in "/" and the app adds "/functions/getsignedurl"
+  const gsu = await fetch(`${LOCAL}/api/app//functions/getsignedurl`, { method: "POST", headers: H(OWNER), body: JSON.stringify({ url: fin.SignedUrl, docId, templateId: "" }) });
+  const gsuUrl = (await gsu.json().catch(() => ({}))).result;
+  const dl = gsuUrl ? await fetch(gsuUrl.replace(PUBLIC, LOCAL)) : null;
+  const dlBytes = dl ? Buffer.from(await dl.arrayBuffer()) : Buffer.alloc(0);
+  check("owner can download the signed PDF (getsignedurl with the app's double slash)",
+    gsu.status === 200 && dl?.status === 200 && dlBytes.toString("latin1", 0, 5) === "%PDF-", `getsignedurl ${gsu.status}, file ${dl?.status}, ${dlBytes.length} bytes`);
   for (const [which, u] of [["signed PDF", fin.SignedUrl], ["certificate", fin.CertificateUrl]]) {
     const name = u ? new URL(u).pathname.split("/").pop() : "";
     const bytes = name && /^[a-zA-Z0-9._-]+$/.test(name)
