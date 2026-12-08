@@ -190,6 +190,18 @@ try {
   await snap(page, "after-finish");
   const doneText = await page.locator("body").innerText();
   check("signer sees the Dutch confirmation", /succesvol ondertekend/.test(doneText), doneText.split("\n").find((l) => /ondertekend/.test(l)) || "");
+  // one PDF: the download dialog offers only the PDF (no "PDF + certificaat" zip). Opened and closed, nothing downloaded.
+  await page.getByRole("button", { name: /^Downloaden$/ }).first().click();
+  const dialog = page.locator("dialog[open], .op-modal-open, [role=dialog]").filter({ hasText: "Bestanden downloaden" }).last();
+  await dialog.waitFor({ timeout: 10000 }).catch(() => {});
+  await sleep(1000); // the dialog fades in
+  await snap(page, "download-dialog");
+  const opts = await dialog.locator('input[type="radio"]').count();
+  const picked = opts === 1 && await dialog.locator('input[type="radio"]').first().isChecked();
+  const dlgText = (await dialog.innerText().catch(() => "")).replace(/\s+/g, " ");
+  check("download dialog offers only the PDF", picked && /PDF downloaden/.test(dlgText) && !/certificaat/i.test(dlgText), `${opts} option(s)${picked ? ", selected" : ""}: ${dlgText.slice(0, 120)}`);
+  await page.keyboard.press("Escape");
+  await sleep(500);
 
   // 6. the server side: completed, signed PDF and certificate with a digital signature
   let fin;

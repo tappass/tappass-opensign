@@ -67,6 +67,18 @@ const PATCHES = [
   { id: 'pdf-worker-local', all: true, why: 'PDF engine worker from this site, not unpkg.com', findRe: /`\/\/unpkg\.com\/pdfjs-dist@\$\{[A-Za-z_$]+\}\/legacy\/build\/pdf\.worker\.min\.mjs`/g, find: null, replace: '`/vendor/pdf.worker.min.mjs`' },
   { id: 'lottie-wasm-local', all: true, why: 'animation player from this site, not jsdelivr or unpkg', findRe: /`https:\/\/(?:cdn\.jsdelivr\.net\/npm|unpkg\.com)\/@lottiefiles\/dotlottie-web@[0-9.]+\/dist\/dotlottie-player\.wasm`/g, find: null, replace: '`/vendor/dotlottie-player.wasm`' },
   { id: 'bootstrap-css-local', why: 'bootstrap stylesheet from this site, not jsdelivr', find: 'href="https://cdn.jsdelivr.net/npm/bootstrap@4.0.0/dist/css/bootstrap.min.css"', replace: 'href="/brand/vendor/bootstrap-4.0.0.min.css"', count: 1 },
+  // One PDF (server patch one-pdf-with-certificate): the signed PDF ends with the completion certificate, so the
+  // download dialog keeps only "Download PDF". Its "PDF + certificate" zip only added a copy of the certificate.
+  {
+    id: 'download-only-pdf',
+    why: 'the download dialog offers the one PDF, not a zip with a second certificate',
+    findRe: /(\{id:1,label:([A-Za-z_$]+)\(`download-pdf`\)\}),\{id:2,label:\2\(`pdf-certificate`\)\}\]/g,
+    doneRe: /\{id:1,label:[A-Za-z_$]+\(`download-pdf`\)\}\]/g,
+    find: null,
+    replace: '$1]',
+    groups: true,
+    count: 1,
+  },
   // Added at the end of the page body, after the app root:
   // 1. Icons: the built app uses Font Awesome classes (mostly the Pro style fa-light) but loads no icon font,
   //    so icons were blank. brand/vendor/fontawesome-tappass.css explains how the free font stands in.
