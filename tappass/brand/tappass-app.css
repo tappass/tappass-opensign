@@ -1,0 +1,61 @@
+/* TapPass Sign: brand layer for the OpenSign web app (loaded through the runtime config fontCssUrl).
+   Geist is served from sign.tappass.ai itself (no third-party font calls from a signer's browser).
+   Colours come from tokens.json (tappass-brand); the colours below replace the app theme (daisyUI channels in oklch, computed from the hex values). */
+@font-face { font-family: 'Geist'; font-weight: 300; font-style: normal; font-display: swap; src: url('/brand/fonts/Geist-Light.woff2') format('woff2'); }
+@font-face { font-family: 'Geist'; font-weight: 400; font-style: normal; font-display: swap; src: url('/brand/fonts/Geist-Regular.woff2') format('woff2'); }
+@font-face { font-family: 'Geist'; font-weight: 500; font-style: normal; font-display: swap; src: url('/brand/fonts/Geist-Medium.woff2') format('woff2'); }
+@font-face { font-family: 'Geist'; font-weight: 600; font-style: normal; font-display: swap; src: url('/brand/fonts/Geist-SemiBold.woff2') format('woff2'); }
+
+html:root, html:root[data-theme] {
+  --os-font-display: "Geist", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --os-font-body: "Geist", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --rounded-btn: 8px;
+  --rounded-box: 12px;
+  --rounded-badge: 7px;
+}
+html:root body { letter-spacing: 0; -webkit-font-smoothing: antialiased; }
+
+/* Page palette of the app (login stage, paper, ink, accents): TapPass ink, warm greys and one green. */
+html:root {
+  --os-stage: #0E1210; --os-stage-deep: #0E1210; --os-stage-soft: #2A302C;
+  --os-paper: #FFFFFF; --os-paper-soft: #F3F3F1; --os-paper-deep: #ECECE8;
+  --os-ink: #0E1210; --os-ink-muted: #5E6460; --os-ink-faint: #9A9E9B;
+  --os-blue: #146430; --os-blue-deep: #0E1210;
+  --os-red: #146430; --os-red-deep: #146430; --os-red-soft: #CFE5D6;
+  --os-line: #FFFFFF29; --os-line-dark: #0E121026;
+  --os-radius: 18px; --os-shadow: 0 1px 2px #0E12100F, 0 12px 32px #0E121014;
+  --os-widget-signature-tint: #EAF4ED; --os-widget-signature-border: #CFE5D6; --os-widget-signature-focus: #14643033;
+  --os-widget-stamp: #0E1210; --os-widget-stamp-tint: #F3F3F1; --os-widget-stamp-border: #E8E8E4; --os-widget-stamp-focus: #0E121033;
+  --os-widget-field-tint: #F3F3F1; --os-widget-field-border: #E8E8E4; --os-widget-field-focus: #0E12102E;
+}
+
+/* daisyUI theme of the app (data-theme="opensigncss"): primary #146430, neutral and secondary #0E1210. */
+html[data-theme="opensigncss"], html [data-theme="opensigncss"] {
+  --p: 44.3798% 0.111587 150.1003; /* #146430 */
+  --pc: 100.0000% 0.000000 89.8756; /* #FFFFFF */
+  --s: 17.6998% 0.007519 163.9779; /* #0E1210 */
+  --sc: 100.0000% 0.000000 89.8756; /* #FFFFFF */
+  --a: 44.3798% 0.111587 150.1003; /* #146430 */
+  --ac: 100.0000% 0.000000 89.8756; /* #FFFFFF */
+  --n: 17.6998% 0.007519 163.9779; /* #0E1210 */
+  --nc: 100.0000% 0.000000 89.8756; /* #FFFFFF */
+  --b1: 100.0000% 0.000000 89.8756; /* #FFFFFF */
+  --b2: 97.5582% 0.002643 106.4483; /* #F7F7F5 */
+  --b3: 94.1972% 0.005328 106.5013; /* #ECECE8 */
+  --bc: 17.6998% 0.007519 163.9779; /* #0E1210 */
+  --in: 30.1899% 0.010968 156.5052; /* #2A302C */
+  --inc: 100.0000% 0.000000 89.8756; /* #FFFFFF */
+  --su: 44.3798% 0.111587 150.1003; /* #146430 */
+  --suc: 100.0000% 0.000000 89.8756; /* #FFFFFF */
+  --wa: 45.4925% 0.095775 65.8939; /* #7A4A0C */
+  --wac: 100.0000% 0.000000 89.8756; /* #FFFFFF */
+  --er: 47.9836% 0.149738 26.9206; /* #A1302B */
+  --erc: 100.0000% 0.000000 89.8756; /* #FFFFFF */
+  --rounded-btn: 12px;
+  --rounded-box: 18px;
+  --rounded-badge: 7px;
+}
+
+/* The signer pages end where their card ends: keep the warm stage under the whole window. */
+html:root, html:root body { background-color: #F7F7F5; }
+html:root body { min-height: 100vh; }

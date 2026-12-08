@@ -1,0 +1,10 @@
+{
+  "drive_account": "someone@tappass.ai",
+  "gog_env_file": "~/path/to/env-with-GOG_KEYRING_settings",
+  "root_folder_id": "<Drive folder id of Contracts>",
+  "root_folder_path": "Legal and Compliance / Contracting / Contracts",
+  "since": "2026-12-08T00:00:00Z",
+  "owner_domains": ["tappass.ai", "cogniqor.ai"],
+  "internal_domains": ["tappass.ai", "cogniqor.ai"],
+  "internal_folder": "TapPass internal"
+}

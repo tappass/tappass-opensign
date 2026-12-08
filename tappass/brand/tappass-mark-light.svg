@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-label="TapPass">
+  <defs><mask id="tp-mark-light"><rect width="48" height="48" fill="#fff"/><path d="M19 3 C 19 20, 29 28, 29 45" stroke="#000" stroke-width="6" fill="none"/><path d="M45 15 C 37 15, 34 18, 32.5 22.5" stroke="#000" stroke-width="5" fill="none" stroke-linecap="round"/></mask></defs>
+  <rect x="6" y="6" width="36" height="36" rx="11" fill="#146430" mask="url(#tp-mark-light)"/>
+</svg>

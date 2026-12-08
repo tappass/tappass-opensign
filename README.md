@@ -1,3 +1,6 @@
+> **TapPass fork.** This is the TapPass edition of OpenSign (branch `tappass`). The TapPass changes are in
+> [`tappass/`](tappass/README.md). Everything else is upstream OpenSign.
+
 <h1 align="center"><a href='https://www.opensignlabs.com'><img src=https://github.com/OpenSignLabs/OpenSign/assets/5486116/e518cc9c-5de3-47da-950b-f93336b9f14e></a>
 </h1><div align="center">
 

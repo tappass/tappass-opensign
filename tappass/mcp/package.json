@@ -1,0 +1,14 @@
+{
+  "name": "tappass-sign-mcp",
+  "version": "0.3.0",
+  "private": true,
+  "type": "module",
+  "description": "MCP server for TapPass Sign (self-hosted OpenSign): query documents and prepare drafts",
+  "main": "server.mjs",
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "pdf-lib": "1.17.1",
+    "pdfjs-dist": "6.5.438",
+    "zod": "^4.6.7"
+  }
+}

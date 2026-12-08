@@ -1,0 +1,71 @@
+{
+  "schemaVersion": 1,
+  "brandKey": "tappass",
+  "productName": "TapPass Sign",
+  "metaDescription": "Sign documents with TapPass.",
+  "environment": "production",
+  "region": "global",
+  "announcement": null,
+  "assets": {
+    "logoUrl": "/brand/tappass-full-light.svg",
+    "darkLogoUrl": "/brand/tappass-full-dark.svg",
+    "faviconUrl": "/brand/tappass-favicon.svg",
+    "fontCssUrl": "/brand/tappass-app.css",
+    "pdfFontUrl": "/brand/fonts/LiberationSerif-Regular.ttf"
+  },
+  "theme": {
+    "light": {
+      "primary": "#146430",
+      "primary-content": "#FFFFFF",
+      "secondary": "#0E1210",
+      "secondary-content": "#FFFFFF",
+      "accent": "#146430",
+      "accent-content": "#FFFFFF",
+      "neutral": "#0E1210",
+      "neutral-content": "#FFFFFF",
+      "base-100": "#FFFFFF",
+      "base-200": "#F7F7F5",
+      "base-300": "#ECECE8",
+      "base-content": "#0E1210",
+      "info": "#2A302C",
+      "info-content": "#FFFFFF",
+      "success": "#146430",
+      "success-content": "#FFFFFF",
+      "warning": "#7A4A0C",
+      "warning-content": "#FFFFFF",
+      "error": "#A1302B",
+      "error-content": "#FFFFFF"
+    },
+    "dark": {},
+    "emailAccent": "#146430"
+  },
+  "urls": {
+    "app": "https://sign.tappass.ai",
+    "api": "https://sign.tappass.ai/api/app",
+    "publicProfile": "",
+    "docs": "",
+    "support": "mailto:sign@tappass.ai",
+    "terms": "https://tappass.ai/terms",
+    "privacy": "https://tappass.ai/privacy",
+    "sandbox": ""
+  },
+  "regionTargets": [],
+  "features": {
+    "hostedSignup": false,
+    "regionSelector": false,
+    "appSwitcher": false,
+    "publicProfiles": false,
+    "embedding": false,
+    "googleAuth": false,
+    "dropbox": false,
+    "passkeys": false,
+    "sso": false,
+    "openSignDocs": false,
+    "openSignSocials": false,
+    "trialHandoff": false
+  },
+  "analytics": {
+    "gtmId": "",
+    "googleTagIds": []
+  }
+}

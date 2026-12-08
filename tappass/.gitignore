@@ -1,0 +1,4 @@
+node_modules/
+filing/config.json
+filing/state.json
+filing/*.log
