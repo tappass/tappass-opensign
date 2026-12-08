@@ -117,6 +117,15 @@ try {
   check("signer page shows no OpenSign name", !/opensign/i.test(body) && !/opensign/i.test(await page.title()), await page.title());
   check("signer page shows the TapPass logo", (await page.locator('img[src*="/brand/tappass"]').count()) > 0);
   check("signer page is in Dutch", /Verificatiecode aanvragen/.test(body));
+  // AGPL-3.0 section 13: a link to the source code on every page, in the signer's language, not covered
+  const sourceLink = () => page.evaluate(() => {
+    const a = document.getElementById("tp-source"); if (!a) return null;
+    const r = a.getBoundingClientRect();
+    return { text: a.textContent, href: a.href, onTop: document.elementFromPoint(r.x + 3, r.y + 3) === a };
+  });
+  const srcOk = (s) => s?.text === "Broncode" && s.href === "https://github.com/tappass/tappass-opensign" && s.onTop;
+  const src1 = await sourceLink();
+  check("signer page links to the source code, in Dutch, not covered", srcOk(src1), JSON.stringify(src1));
 
   // 4. the code
   await page.getByRole("button", { name: /Verificatiecode aanvragen/ }).click();
@@ -134,6 +143,12 @@ try {
   await sleep(2000);
   await snap(page, "signing-page");
   check("signing page shows no OpenSign name", !/opensign/i.test(await page.locator("body").innerText()));
+  const src2 = await sourceLink();
+  check("signing page links to the source code, not covered", srcOk(src2), JSON.stringify(src2));
+  if (SHOTS) { // the same page on a phone, for the screenshots only
+    await page.setViewportSize({ width: 390, height: 844 }); await sleep(1200); await snap(page, "signing-page-phone");
+    await page.setViewportSize({ width: 1280, height: 900 }); await sleep(1200);
+  }
 
   // 5. sign: agree to electronic signing, open the signature field, type a signature, save, finish
   await page.getByRole("button", { name: /Ik bevestig en ga akkoord/ }).click();
