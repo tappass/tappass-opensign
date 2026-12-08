@@ -68,14 +68,20 @@ const PATCHES = [
   { id: 'lottie-wasm-local', all: true, why: 'animation player from this site, not jsdelivr or unpkg', findRe: /`https:\/\/(?:cdn\.jsdelivr\.net\/npm|unpkg\.com)\/@lottiefiles\/dotlottie-web@[0-9.]+\/dist\/dotlottie-player\.wasm`/g, find: null, replace: '`/vendor/dotlottie-player.wasm`' },
   { id: 'bootstrap-css-local', why: 'bootstrap stylesheet from this site, not jsdelivr', find: 'href="https://cdn.jsdelivr.net/npm/bootstrap@4.0.0/dist/css/bootstrap.min.css"', replace: 'href="/brand/vendor/bootstrap-4.0.0.min.css"', count: 1 },
   // One PDF (server patch one-pdf-with-certificate): the signed PDF ends with the completion certificate, so the
-  // download dialog keeps only "Download PDF". Its "PDF + certificate" zip only added a copy of the certificate.
+  // download dialog offers only "Download PDF"; its "PDF + certificate" zip would only add a copy. Documents
+  // completed before that patch went live (2026-12-08 about 13:38 UTC; the last completion before it was 12:36 UTC)
+  // have no certificate pages: for them the dialog keeps the zip option. Old means: created and last signed
+  // (audit trail SignedOn) before the cutoff. The creation time counts because the signer's success page holds
+  // the document as loaded before signing; the success page after signing (/success) knows no dates at all and
+  // only follows a completion now, so no dates counts as new. A document created before the cutoff and completed
+  // after it keeps the zip (a copy, nothing missing).
   {
     id: 'download-only-pdf',
-    why: 'the download dialog offers the one PDF, not a zip with a second certificate',
-    findRe: /(\{id:1,label:([A-Za-z_$]+)\(`download-pdf`\)\}),\{id:2,label:\2\(`pdf-certificate`\)\}\]/g,
-    doneRe: /\{id:1,label:[A-Za-z_$]+\(`download-pdf`\)\}\]/g,
+    why: 'the download dialog offers the one PDF; documents completed before it keep the PDF + certificate zip',
+    findRe: /(\{id:1,label:([A-Za-z_$]+)\(`download-pdf`\)\}),\{id:2,label:\2\(`pdf-certificate`\)\}\](,[A-Za-z_$]+=async\(\)=>\{if\([A-Za-z_$]+===1\)await [A-Za-z_$]+\(([A-Za-z_$]+)\.pdfDetails)/g,
+    doneRe: /\/\*tappass-one-pdf\*\//g,
     find: null,
-    replace: '$1]',
+    replace: '$1].concat(+new Date([$4?.pdfDetails?.[0]?.createdAt,...($4?.pdfDetails?.[0]?.AuditTrail||[]).map(tp=>tp?.SignedOn)].map(tp=>tp?.iso||tp).filter(Boolean).sort().pop()||Date.now())<Date.parse(`2026-12-08T13:00:00Z`)?[{id:2,label:$2(`pdf-certificate`)}]:[])/*tappass-one-pdf*/$3',
     groups: true,
     count: 1,
   },
